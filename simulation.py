@@ -11,7 +11,7 @@ tracker = VelocityTrackerService(event_bus=event_bus)
 
 update_ms = 40
 
-def main() -> None:
+def launch_reality() -> None:
     try:
         tracker.start()
         
@@ -19,7 +19,7 @@ def main() -> None:
             MissileFactory.create_tamir(),
             # MissileFactory.create_qassam(),
             # MissileFactory.create_v2(),
-            # MissileFactory.create_jerico_iron_man(),
+            MissileFactory.create_jerico_iron_man(),
         ])
     except Exception as e:
         print(e)
@@ -27,5 +27,22 @@ def main() -> None:
         tracker.stop()
 
 
-if __name__ == "__main__":
-    main()
+import asyncio
+import websockets
+
+connected_clients = set()
+
+async def handler(websocket):
+    connected_clients.add(websocket)
+    
+    async for message in websocket:
+        print(f"Received: {message}")
+        await websocket.send(f"Echo: {message}")
+
+async def main():
+    async with websockets.serve(handler, "localhost", 8765):
+        print("Server running on ws://localhost:4800")
+        launch_reality()
+        await asyncio.Future()  # run forever
+
+asyncio.run(main())

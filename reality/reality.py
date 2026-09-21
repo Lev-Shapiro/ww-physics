@@ -61,9 +61,7 @@ class Reality:
 
         while not self._stop and self.moving_objects:
             self.__update()
-            # Real-time sleep during boost for live tracking; fast-forward during coast.
-            if self.boosting_phases:
-                time.sleep(self._update_ms / 1000)
+            time.sleep(self._update_ms / 1000)
 
         self.terminate()
 
